@@ -13,6 +13,7 @@ const setup = function () {
         y: 10,
         width: 90,
         height: 200,
+        text: "A",
         gap: 150,
     };
 
@@ -26,20 +27,31 @@ const setup = function () {
 
 function drawRec(world) {
     const { rec } = world;
-    for (let i = 0; i < 5; i++) {
-        rec.x = 150 * i + 10;
-        r.DrawRectangleRec(rec, r.DARKBLUE);
-    }
+    // for (let i = 0; i < 5; i++) {
+    //     rec.x = 150 * i + 10;
+    r.DrawRectangleRec(rec, r.DARKBLUE);
+    r.DrawText(rec.text + "", rec.x + 20, rec.y + 20, 40, r.BLACK);
+    // }
 }
 
 function updateY(rec, world) {
-    rec.y += 10;
+    rec.y += 5;
     if (rec.y + rec.height === world.screenHeight) world.isGameOver = true;
+}
+
+function collision(rec) {
+    const key = r.GetCharPressed(r.KEY_A);
+
+    if (key) {
+        rec.y = -rec.height;
+    }
+    return rec;
 }
 
 const update = function (world) {
     if (!world.isGameOver) {
         updateY(world.rec, world);
+        world.rec = collision(world.rec);
     }
 };
 
