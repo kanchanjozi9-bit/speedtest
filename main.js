@@ -8,50 +8,51 @@ const setup = function () {
     r.InitWindow(screenWidth, screenHeight, "game");
     r.SetTargetFPS(40);
 
-    const rec = {
-        x: 10,
-        y: 10,
-        width: 90,
-        height: 200,
-        text: "A",
-        gap: 150,
-    };
+    const pieces = createPieces();
 
     return {
-        rec,
+        pieces,
         isGameOver: false,
         screenHeight,
         screenWidth,
     };
 };
 
-function drawRec(world) {
-    const { rec } = world;
-    // for (let i = 0; i < 5; i++) {
-    //     rec.x = 150 * i + 10;
-    r.DrawRectangleRec(rec, r.DARKBLUE);
-    r.DrawText(rec.text + "", rec.x + 20, rec.y + 20, 40, r.BLACK);
-    // }
-}
+const drawpieces = function (arr) {
+    for (const rec of arr) {
+        drawRec(rec);
+    }
+};
 
-function updateY(rec, world) {
+const updatePieces = function (world) {
+    for (const rec of world.pieces) {
+        hasReachedGround(rec, world);
+        pop(rec);
+    }
+    return world.pieces;
+};
+
+const drawRec = function (rec) {
+    r.DrawRectangleRec(rec, rec.color);
+    r.DrawText(rec.text + "", rec.x + 20, rec.y + 20, 40, r.WHITE);
+};
+
+const hasReachedGround = function (rec, world) {
     rec.y += 5;
     if (rec.y + rec.height === world.screenHeight) world.isGameOver = true;
-}
+};
 
-function collision(rec) {
-    const key = r.GetCharPressed(r.KEY_A);
-
-    if (key) {
-        rec.y = -rec.height;
+const pop = function (rec) {
+    if (r.IsKeyPressed(rec.key)) {
+        rec.y = -rec.height - 100;
+        rec.x = r.GetRandomValue(10, 600);
     }
     return rec;
-}
+};
 
 const update = function (world) {
     if (!world.isGameOver) {
-        updateY(world.rec, world);
-        world.rec = collision(world.rec);
+        world.pieces = updatePieces(world);
     }
 };
 
@@ -59,7 +60,7 @@ const draw = function (world) {
     r.BeginDrawing();
     r.ClearBackground(r.LIGHTGRAY);
 
-    drawRec(world);
+    drawpieces(world.pieces);
     if (world.isGameOver) {
         r.DrawText("GAME OVER", 200, 300, 60, r.DARKBROWN);
     }
@@ -79,3 +80,48 @@ const main = function () {
 };
 
 main();
+
+function createPieces() {
+    return [
+        {
+            x: 10,
+            y: 10,
+            width: 50,
+            height: 100,
+            text: "A",
+            key: r.KEY_A,
+            gap: 150,
+            color: r.DARKBLUE,
+        },
+        {
+            x: 100,
+            y: 10,
+            width: 50,
+            height: 100,
+            text: "S",
+            key: r.KEY_S,
+            gap: 150,
+            color: r.DARKBROWN,
+        },
+        {
+            x: 190,
+            y: 10,
+            width: 50,
+            height: 100,
+            text: "D",
+            key: r.KEY_D,
+            gap: 150,
+            color: r.DARKGREEN,
+        },
+        {
+            x: 250,
+            y: 10,
+            width: 50,
+            height: 100,
+            text: "F",
+            key: r.KEY_F,
+            gap: 150,
+            color: r.DARKPURPLE,
+        },
+    ];
+}
