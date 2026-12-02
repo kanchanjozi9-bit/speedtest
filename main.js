@@ -7,6 +7,7 @@ const setup = function () {
     r.SetTraceLogLevel(r.LOG_NONE);
     r.InitWindow(screenWidth, screenHeight, "game");
     r.SetTargetFPS(40);
+    r.InitAudioDevice();
 
     const pieces = createPieces();
     const keys = keysName();
@@ -16,7 +17,9 @@ const setup = function () {
         3: r.DARKGREEN,
         4: r.DARKPURPLE,
     };
-    //create an object containing key and r.key_name
+
+    const popSound = r.LoadSound("jump.wav");
+    const gameOverSound = r.LoadSound("gameOver.wav");
 
     return {
         pieces,
@@ -25,21 +28,18 @@ const setup = function () {
         isGameOver: false,
         screenHeight,
         screenWidth,
+        score: 0,
+        popSound,
+        gameOverSound,
     };
 };
-// will create next piece
-// const createPiece = function (x, y, width, height) {
-//     return { x, y, width, height };
-// };
 
 const drawpieces = function (arr) {
-    for (const rec of arr) {
-        drawRec(rec);
-    }
+    arr.map(drawRec);
 };
 
 const selectKey = function (rec, keys) {
-    const num = Math.floor(r.GetRandomValue(0, 16));
+    const num = Math.floor(r.GetRandomValue(0, 25));
     rec.text = keys[num].text;
     rec.key = keys[num].key;
 };
@@ -48,13 +48,13 @@ const updatePieces = function (world) {
     for (const rec of world.pieces) {
         updateYpos(rec, world);
 
-        pop(rec, world.keys);
+        pop(rec, world.keys, world);
     }
     return world.pieces;
 };
 
 const drawRec = function (rec) {
-    r.DrawRectangleRec(rec, rec.color); //chose from pallet
+    r.DrawRectangleRec(rec, rec.color);
     r.DrawText(rec.text + "", rec.x + 10, rec.y + 10, 60, r.WHITE);
 };
 
@@ -63,9 +63,10 @@ const updateYpos = function (rec, world) {
     if (rec.y + rec.height === world.screenHeight) world.isGameOver = true;
 };
 
-const pop = function (rec, keys) {
+const pop = function (rec, keys, world) {
     if (r.IsKeyPressed(rec.key)) {
-        //create new peice from here.
+        r.PlaySound(world.popSound);
+        world.score += 10;
         rec.y = -rec.height - 100;
         rec.x = r.GetRandomValue(10, 600);
         selectKey(rec, keys);
@@ -83,9 +84,14 @@ const draw = function (world) {
     r.BeginDrawing();
     r.ClearBackground(r.BLACK);
     drawpieces(world.pieces);
+    r.DrawText("SCORE :" + world.score + "", 10, 10, 60, r.RAYWHITE);
+
     if (world.isGameOver) {
+        r.PlaySound(world.gameOverSound);
+        r.DrawRectangle(150, 290, 500, 100, r.SKYBLUE);
         r.DrawText("GAME OVER", 200, 300, 60, r.RAYWHITE);
     }
+
     r.EndDrawing();
 };
 
@@ -98,6 +104,9 @@ const loop = function (world) {
 const main = function () {
     const world = setup();
     loop(world);
+    r.UnloadSound(world.popSound);
+    r.UnloadSound(world.gameOverSound);
+    r.CloseAudioDevice();
     r.CloseWindow();
 };
 
@@ -112,6 +121,7 @@ function keysName() {
         { text: "E", key: r.KEY_E },
         { text: "F", key: r.KEY_F },
         { text: "G", key: r.KEY_G },
+        { text: "H", key: r.KEY_H },
         { text: "I", key: r.KEY_I },
         { text: "J", key: r.KEY_J },
         { text: "K", key: r.KEY_K },
@@ -124,6 +134,12 @@ function keysName() {
         { text: "R", key: r.KEY_R },
         { text: "S", key: r.KEY_S },
         { text: "T", key: r.KEY_T },
+        { text: "U", key: r.KEY_U },
+        { text: "V", key: r.KEY_V },
+        { text: "W", key: r.KEY_W },
+        { text: "X", key: r.KEY_X },
+        { text: "Y", key: r.KEY_Y },
+        { text: "Z", key: r.KEY_Z },
     ];
 }
 
@@ -139,7 +155,7 @@ function createPieces() {
             color: r.BLUE,
         },
         {
-            x: 100,
+            x: 300,
             y: 10,
             width: 70,
             height: 100,
@@ -148,7 +164,7 @@ function createPieces() {
             color: r.BROWN,
         },
         {
-            x: 190,
+            x: 490,
             y: 10,
             width: 70,
             height: 100,
@@ -157,7 +173,7 @@ function createPieces() {
             color: r.GOLD,
         },
         {
-            x: 250,
+            x: 650,
             y: 10,
             width: 70,
             height: 100,
